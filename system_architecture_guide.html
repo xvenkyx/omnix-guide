@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>System Architecture Guide</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        margin: 0;
+        padding: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #333;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+      }
+
+      .header h1 {
+        margin: 0;
+        font-size: 2.5em;
+        font-weight: 300;
+      }
+
+      .content {
+        padding: 40px;
+      }
+
+      .section {
+        margin-bottom: 40px;
+        padding: 30px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 5px solid #3498db;
+      }
+
+      .section h2 {
+        color: #2c3e50;
+        margin-top: 0;
+        font-size: 1.8em;
+        border-bottom: 2px solid #ecf0f1;
+        padding-bottom: 10px;
+      }
+
+      .diagram-container {
+        background: white;
+        border: 2px solid #ecf0f1;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px 0;
+        text-align: center;
+      }
+
+      .architecture-diagram {
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .monolith {
+        background: #e74c3c;
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin: 10px;
+        display: inline-block;
+        width: 200px;
+        height: 150px;
+        position: relative;
+      }
+
+      .microservices {
+        display: flex;
+        justify-content: space-around;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin: 20px 0;
+      }
+
+      .service {
+        background: #27ae60;
+        color: white;
+        padding: 15px;
+        border-radius: 8px;
+        width: 120px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-size: 0.9em;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+      }
+
+      .service:hover {
+        transform: translateY(-5px);
+      }
+
+      .arrow {
+        font-size: 3em;
+        color: #3498db;
+        margin: 20px 0;
+      }
+
+      .analogy-box {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 15px 0;
+      }
+
+      .analogy-box h3 {
+        color: #856404;
+        margin-top: 0;
+      }
+
+      .tech-stack {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+      }
+
+      .tech-item {
+        background: white;
+        border: 2px solid #ecf0f1;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+
+      .tech-item:hover {
+        border-color: #3498db;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      }
+
+      .tech-item h4 {
+        color: #2c3e50;
+        margin-top: 0;
+      }
+
+      .data-flow {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 20px 0;
+      }
+
+      .database {
+        background: #9b59b6;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin: 10px;
+        flex: 1;
+        min-width: 200px;
+        text-align: center;
+      }
+
+      .flow-arrow {
+        font-size: 2em;
+        color: #3498db;
+        margin: 0 10px;
+      }
+
+      .highlight {
+        background: #e8f6f3;
+        border-left: 4px solid #1abc9c;
+        padding: 15px;
+        margin: 15px 0;
+        border-radius: 4px;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+      }
+
+      .metric {
+        background: #1abc9c;
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+      }
+
+      .metric h4 {
+        margin: 0 0 10px 0;
+        font-size: 1.1em;
+      }
+
+      .metric .number {
+        font-size: 2em;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div style="padding: 20px">
+      <a
+        href="index.html"
+        style="
+          display: inline-block;
+          padding: 12px 20px;
+          background: linear-gradient(135deg, #667eea, #764ba2);
+          color: white;
+          text-decoration: none;
+          font-weight: bold;
+          border-radius: 8px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+          transition: background 0.3s ease;
+        "
+        onmouseover="this.style.background='linear-gradient(135deg,#5a67d8,#6b46c1)'"
+        onmouseout="this.style.background='linear-gradient(135deg,#667eea,#764ba2)'"
+      >
+        < Back
+      </a>
+    </div>
+    <div class="container">
+      <div class="header">
+        <h1>🏗️ OmniX Retail Services Platform</h1>
+        <p>System Architecture - 10,000 ft View</p>
+      </div>
+
+      <div class="content">
+        <!-- Monolith to Microservices Transformation -->
+        <div class="section">
+          <h2>🔄 The Great Transformation: Monolith to Microservices</h2>
+
+          <div class="analogy-box">
+            <h3>🏢 Real-World Analogy</h3>
+            <p>
+              <strong>Before:</strong> Imagine a giant department store where
+              everything happens in one massive building - clothing,
+              electronics, food court, customer service, billing, inventory -
+              all crammed together. If one section has a problem, it affects the
+              entire store.
+            </p>
+            <p>
+              <strong>After:</strong> Now picture a modern shopping mall with
+              specialized stores - each store focuses on one thing, has its own
+              staff, and can operate independently. If the electronics store has
+              issues, the clothing store keeps running normally.
+            </p>
+          </div>
+
+          <div class="diagram-container">
+            <div class="architecture-diagram">
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  flex-wrap: wrap;
+                "
+              >
+                <div class="monolith">
+                  <h3>Legacy Monolith</h3>
+                  <p>
+                    One Giant Application<br />
+                    Java EE<br />
+                    On-Premise<br />
+                    Tightly Coupled
+                  </p>
+                </div>
+
+                <div class="arrow">→</div>
+
+                <div>
+                  <div class="microservices">
+                    <div class="service">Product Catalog</div>
+                    <div class="service">Shopping Cart</div>
+                    <div class="service">Checkout</div>
+                    <div class="service">User Management</div>
+                    <div class="service">Inventory</div>
+                    <div class="service">Notifications</div>
+                    <div class="service">Promotions</div>
+                    <div class="service">Order Tracking</div>
+                    <div class="service">Payment</div>
+                    <div class="service">Analytics</div>
+                  </div>
+                  <p
+                    style="
+                      text-align: center;
+                      color: #27ae60;
+                      font-weight: bold;
+                    "
+                  >
+                    10+ Independent Microservices
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="highlight">
+            <strong>Why This Change Was Crucial:</strong>
+            <ul>
+              <li>
+                <strong>Scalability:</strong> Can scale individual services
+                based on demand (like hiring more cashiers during Black Friday)
+              </li>
+              <li>
+                <strong>Reliability:</strong> If one service fails, others keep
+                running
+              </li>
+              <li>
+                <strong>Development Speed:</strong> Different teams can work on
+                different services simultaneously
+              </li>
+              <li>
+                <strong>Technology Flexibility:</strong> Each service can use
+                the best technology for its specific job
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Cloud Infrastructure -->
+        <div class="section">
+          <h2>☁️ Cloud Infrastructure: Moving to AWS</h2>
+
+          <div class="analogy-box">
+            <h3>🏠 Real-World Analogy</h3>
+            <p>
+              <strong>Before:</strong> Like owning your own power plant, water
+              treatment facility, and security system for your house - expensive
+              and complex to maintain.
+            </p>
+            <p>
+              <strong>After:</strong> Like moving to a modern city where
+              utilities are provided as services - you pay only for what you
+              use, and experts handle the maintenance.
+            </p>
+          </div>
+
+          <div class="tech-stack">
+            <div class="tech-item">
+              <h4>🖥️ EKS (Kubernetes)</h4>
+              <p>
+                Container orchestration - like a smart building manager that
+                automatically assigns office spaces and manages resources
+              </p>
+            </div>
+            <div class="tech-item">
+              <h4>💾 RDS Databases</h4>
+              <p>
+                Managed databases - like having a professional librarian
+                organize and maintain all your books
+              </p>
+            </div>
+            <div class="tech-item">
+              <h4>📦 S3 Storage</h4>
+              <p>
+                File storage - like an unlimited warehouse that never loses your
+                stuff and delivers it instantly worldwide
+              </p>
+            </div>
+            <div class="tech-item">
+              <h4>🚀 CloudFront CDN</h4>
+              <p>
+                Content delivery - like having local stores in every city so
+                customers get products faster
+              </p>
+            </div>
+            <div class="tech-item">
+              <h4>⚡ Redis Cache</h4>
+              <p>
+                In-memory cache - like keeping frequently used items on your
+                desk instead of walking to the storage room
+              </p>
+            </div>
+            <div class="tech-item">
+              <h4>📨 Kafka Messaging</h4>
+              <p>
+                Message broker - like a reliable postal service that ensures
+                messages are delivered between departments
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Layer Architecture -->
+        <div class="section">
+          <h2>🗄️ Smart Data Layer: Right Database for Right Job</h2>
+
+          <div class="analogy-box">
+            <h3>📚 Real-World Analogy</h3>
+            <p>
+              Think of it like a library system: You wouldn't store novels the
+              same way you store encyclopedias, or handle checkout records the
+              same way you handle the card catalog. Different types of
+              information need different storage strategies.
+            </p>
+          </div>
+
+          <div class="data-flow">
+            <div class="database">
+              <h4>📖 MySQL + Redis</h4>
+              <p><strong>Product Catalog</strong></p>
+              <p>Read-heavy, needs speed</p>
+              <p>Like a magazine rack - frequently accessed, rarely changed</p>
+            </div>
+
+            <div class="flow-arrow">⟷</div>
+
+            <div class="database">
+              <h4>🔒 PostgreSQL</h4>
+              <p><strong>Orders & Transactions</strong></p>
+              <p>Needs perfect accuracy</p>
+              <p>Like a bank ledger - every penny must be tracked precisely</p>
+            </div>
+          </div>
+
+          <div class="highlight">
+            <strong>Why This Split Made Sense:</strong>
+            <ul>
+              <li>
+                <strong>MySQL + Redis for Products:</strong> Fast lookups, can
+                handle millions of product views
+              </li>
+              <li>
+                <strong>PostgreSQL for Orders:</strong> ACID compliance ensures
+                no money is lost or double-charged
+              </li>
+              <li>
+                <strong>Performance:</strong> Each database optimized for its
+                specific workload
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- CI/CD Pipeline -->
+        <div class="section">
+          <h2>🚀 CI/CD: Automated Deployment Pipeline</h2>
+
+          <div class="analogy-box">
+            <h3>🏭 Real-World Analogy</h3>
+            <p>
+              Think of it like a modern car assembly line: Instead of manually
+              building each car from scratch, we have an automated system that
+              takes raw materials (code), runs quality checks at each stage, and
+              produces a finished product (deployed application) that's ready
+              for customers.
+            </p>
+          </div>
+
+          <div class="diagram-container">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                text-align: center;
+              "
+            >
+              <div
+                style="
+                  background: #3498db;
+                  color: white;
+                  padding: 15px;
+                  border-radius: 8px;
+                  margin: 5px;
+                  min-width: 120px;
+                "
+              >
+                <strong>Code Commit</strong><br />
+                Developer pushes code
+              </div>
+              <div class="flow-arrow">→</div>
+              <div
+                style="
+                  background: #e67e22;
+                  color: white;
+                  padding: 15px;
+                  border-radius: 8px;
+                  margin: 5px;
+                  min-width: 120px;
+                "
+              >
+                <strong>Jenkins Build</strong><br />
+                Automated testing
+              </div>
+              <div class="flow-arrow">→</div>
+              <div
+                style="
+                  background: #9b59b6;
+                  color: white;
+                  padding: 15px;
+                  border-radius: 8px;
+                  margin: 5px;
+                  min-width: 120px;
+                "
+              >
+                <strong>Docker Package</strong><br />
+                Create container
+              </div>
+              <div class="flow-arrow">→</div>
+              <div
+                style="
+                  background: #27ae60;
+                  color: white;
+                  padding: 15px;
+                  border-radius: 8px;
+                  margin: 5px;
+                  min-width: 120px;
+                "
+              >
+                <strong>Helm Deploy</strong><br />
+                Live to customers
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <h4>Deployment Time</h4>
+              <div class="number">45min → 7min</div>
+              <p>87% faster deployments</p>
+            </div>
+            <div class="metric">
+              <h4>Rollback Time</h4>
+              <div class="number">< 2min</div>
+              <p>Instant recovery from issues</p>
+            </div>
+            <div class="metric">
+              <h4>Test Coverage</h4>
+              <div class="number">95%+</div>
+              <p>Automated quality checks</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Observability -->
+        <div class="section">
+          <h2>👁️ Observability: Keeping Watch Over Everything</h2>
+
+          <div class="analogy-box">
+            <h3>🏥 Real-World Analogy</h3>
+            <p>
+              Like a hospital's monitoring system: Patient monitors track vital
+              signs, security cameras watch corridors, and a central dashboard
+              alerts doctors to any problems. Our system similarly monitors
+              application health, tracks user behavior, and alerts engineers to
+              issues before customers notice.
+            </p>
+          </div>
+
+          <div class="tech-stack">
+            <div class="tech-item">
+              <h4>📊 CloudWatch</h4>
+              <p>System metrics and alerts - like vital sign monitors</p>
+            </div>
+            <div class="tech-item">
+              <h4>🔍 New Relic</h4>
+              <p>
+                Application performance monitoring - like a fitness tracker for
+                our apps
+              </p>
+            </div>
+            <div class="tech-item">
+              <h4>📝 Centralized Logging</h4>
+              <p>
+                All system logs in one place - like a security office with all
+                camera feeds
+              </p>
+            </div>
+            <div class="tech-item">
+              <h4>🔗 Correlation IDs</h4>
+              <p>
+                Track requests across services - like following a patient
+                through different hospital departments
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Business Impact -->
+        <div class="section">
+          <h2>📈 Business Impact: Real Results</h2>
+
+          <div class="metrics">
+            <div class="metric">
+              <h4>Concurrent Users</h4>
+              <div class="number">500K+</div>
+              <p>Flash sale capacity</p>
+            </div>
+            <div class="metric">
+              <h4>Order Latency</h4>
+              <div class="number">1.6s → 300ms</div>
+              <p>81% faster checkout</p>
+            </div>
+            <div class="metric">
+              <h4>System Crashes</h4>
+              <div class="number">↓70%</div>
+              <p>Much more reliable</p>
+            </div>
+            <div class="metric">
+              <h4>Deployment Speed</h4>
+              <div class="number">45min → 7min</div>
+              <p>Faster feature delivery</p>
+            </div>
+          </div>
+
+          <div class="highlight">
+            <strong>What This Means for Business:</strong>
+            <ul>
+              <li>
+                <strong>More Sales:</strong> Faster checkout = more completed
+                purchases
+              </li>
+              <li>
+                <strong>Happy Customers:</strong> System rarely crashes,
+                especially during big sales
+              </li>
+              <li>
+                <strong>Competitive Advantage:</strong> Can handle traffic
+                spikes that crash competitor sites
+              </li>
+              <li>
+                <strong>Cost Savings:</strong> Pay only for resources actually
+                used
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

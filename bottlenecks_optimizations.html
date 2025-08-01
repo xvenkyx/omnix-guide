@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bottlenecks Faced & Optimizations</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        margin: 0;
+        padding: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #333;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+      }
+
+      .header h1 {
+        margin: 0;
+        font-size: 2.5em;
+        font-weight: 300;
+      }
+
+      .content {
+        padding: 40px;
+      }
+
+      .bottleneck-section {
+        margin-bottom: 50px;
+        padding: 30px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 5px solid #e74c3c;
+      }
+
+      .bottleneck-section h2 {
+        color: #2c3e50;
+        margin-top: 0;
+        font-size: 1.8em;
+        border-bottom: 2px solid #ecf0f1;
+        padding-bottom: 10px;
+      }
+
+      .problem-solution-header {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 20px;
+        margin: 20px 0;
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        border: 2px solid #e74c3c;
+      }
+
+      .problem-side {
+        background: #ffebee;
+        padding: 20px;
+        border-radius: 8px;
+        border: 2px solid #f44336;
+      }
+
+      .solution-side {
+        background: #e8f5e8;
+        padding: 20px;
+        border-radius: 8px;
+        border: 2px solid #4caf50;
+      }
+
+      .problem-title {
+        color: #d32f2f;
+        font-weight: bold;
+        font-size: 1.2em;
+        margin-bottom: 10px;
+      }
+
+      .solution-title {
+        color: #2e7d32;
+        font-weight: bold;
+        font-size: 1.2em;
+        margin-bottom: 10px;
+      }
+
+      .arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3em;
+        color: #e74c3c;
+        font-weight: bold;
+      }
+
+      .script-box {
+        background: #2c3e50;
+        color: #ecf0f1;
+        padding: 25px;
+        border-radius: 10px;
+        margin: 20px 0;
+        border-left: 5px solid #e74c3c;
+        font-family: "Courier New", monospace;
+      }
+
+      .script-box h3 {
+        color: #e74c3c;
+        margin-top: 0;
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      .implementation-timeline {
+        position: relative;
+        margin: 20px 0;
+        padding: 20px;
+        background: white;
+        border-radius: 8px;
+      }
+
+      .timeline-item {
+        display: flex;
+        align-items: flex-start;
+        margin: 20px 0;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid #e74c3c;
+      }
+
+      .timeline-step {
+        background: #e74c3c;
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 20px;
+        font-weight: bold;
+        flex-shrink: 0;
+      }
+
+      .timeline-content h4 {
+        margin: 0 0 10px 0;
+        color: #2c3e50;
+        font-size: 1.1em;
+      }
+
+      .timeline-result {
+        background: #e8f5e8;
+        color: #2e7d32;
+        padding: 10px;
+        border-radius: 4px;
+        margin-top: 10px;
+        font-weight: 600;
+      }
+
+      .before-after-metrics {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 20px 0;
+        padding: 20px;
+        background: white;
+        border-radius: 8px;
+        border: 2px solid #ecf0f1;
+      }
+
+      .before-metric,
+      .after-metric {
+        text-align: center;
+        flex: 1;
+        padding: 20px;
+        border-radius: 8px;
+        margin: 0 10px;
+      }
+
+      .before-metric {
+        background: #ffebee;
+        border: 2px solid #f44336;
+      }
+
+      .after-metric {
+        background: #e8f5e8;
+        border: 2px solid #4caf50;
+      }
+
+      .metric-number {
+        font-size: 2.5em;
+        font-weight: bold;
+        margin: 10px 0;
+      }
+
+      .before-metric .metric-number {
+        color: #d32f2f;
+      }
+
+      .after-metric .metric-number {
+        color: #2e7d32;
+      }
+
+      .improvement-percentage {
+        background: #e74c3c;
+        color: white;
+        padding: 15px 25px;
+        border-radius: 50px;
+        font-weight: bold;
+        font-size: 1.3em;
+        margin: 0 15px;
+        white-space: nowrap;
+      }
+
+      .technical-details {
+        background: #e3f2fd;
+        border: 1px solid #bbdefb;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 15px 0;
+      }
+
+      .technical-details h4 {
+        color: #1976d2;
+        margin-top: 0;
+      }
+
+      .code-block {
+        background: #2c3e50;
+        color: #ecf0f1;
+        padding: 15px;
+        border-radius: 5px;
+        font-family: "Courier New", monospace;
+        margin: 10px 0;
+        overflow-x: auto;
+        font-size: 0.9em;
+      }
+
+      .warning-box {
+        background: #fff8e1;
+        border: 1px solid #ffcc02;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 15px 0;
+      }
+
+      .warning-box h4 {
+        color: #f57c00;
+        margin-top: 0;
+      }
+
+      .optimization-techniques {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+      }
+
+      .technique {
+        background: white;
+        border: 2px solid #ecf0f1;
+        border-radius: 8px;
+        padding: 20px;
+        transition: all 0.3s ease;
+      }
+
+      .technique:hover {
+        border-color: #e74c3c;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      }
+
+      .technique h4 {
+        color: #e74c3c;
+        margin-top: 0;
+      }
+
+      .technique-impact {
+        background: #e8f5e8;
+        padding: 10px;
+        border-radius: 4px;
+        margin: 10px 0;
+        font-weight: 600;
+        color: #2e7d32;
+      }
+
+      .root-cause-analysis {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 15px 0;
+      }
+
+      .root-cause-analysis h4 {
+        color: #856404;
+        margin-top: 0;
+      }
+
+      .monitoring-metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+      }
+
+      .metric-card {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        border: 2px solid #ecf0f1;
+        transition: all 0.3s ease;
+      }
+
+      .metric-card:hover {
+        border-color: #e74c3c;
+        transform: translateY(-3px);
+      }
+
+      .metric-card h4 {
+        color: #2c3e50;
+        margin-top: 0;
+        font-size: 1em;
+      }
+
+      .metric-value {
+        font-size: 1.8em;
+        font-weight: bold;
+        color: #e74c3c;
+        margin: 10px 0;
+      }
+
+      .metric-label {
+        color: #7f8c8d;
+        font-size: 0.9em;
+      }
+
+      .race-condition-diagram {
+        background: white;
+        border: 2px solid #ecf0f1;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+      }
+
+      .race-scenario {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 15px 0;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+      }
+
+      .user-action {
+        background: #3498db;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 8px;
+        text-align: center;
+        flex: 1;
+        margin: 0 5px;
+      }
+
+      .conflict-zone {
+        background: #e74c3c;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 8px;
+        text-align: center;
+        flex: 1;
+        margin: 0 5px;
+      }
+
+      .analogy-box {
+        background: #e8f5e8;
+        border: 1px solid #4caf50;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 15px 0;
+      }
+
+      .analogy-box h4 {
+        color: #2e7d32;
+        margin-top: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div style="padding: 20px">
+      <a
+        href="index.html"
+        style="
+          display: inline-block;
+          padding: 12px 20px;
+          background: linear-gradient(135deg, #667eea, #764ba2);
+          color: white;
+          text-decoration: none;
+          font-weight: bold;
+          border-radius: 8px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+          transition: background 0.3s ease;
+        "
+        onmouseover="this.style.background='linear-gradient(135deg,#5a67d8,#6b46c1)'"
+        onmouseout="this.style.background='linear-gradient(135deg,#667eea,#764ba2)'"
+      >
+        < Back
+      </a>
+    </div>
+    <div class="container">
+      <div class="header">
+        <h1>🚧 Bottlenecks Faced & Optimizations</h1>
+        <p>Real Problems, Real Solutions, Real Results</p>
+      </div>
+
+      <div class="content">
+        <!-- Bottleneck 1: Catalog Latency -->
+        <div class="bottleneck-section">
+          <h2>⚡ Bottleneck 1: Catalog Latency During Flash Events</h2>
+
+          <div class="problem-solution-header">
+            <div class="problem-side">
+              <div class="problem-title">❌ Issue</div>
+              <div>Catalog latency during flash events</div>
+              <p>
+                Product browsing slowed to 3-5 seconds when traffic spiked 10x
+                during flash sales
+              </p>
+            </div>
+            <div class="arrow">→</div>
+            <div class="solution-side">
+              <div class="solution-title">✅ Fix</div>
+              <div>Redis fallback + read replicas</div>
+              <p>Multi-tier caching strategy with database read scaling</p>
+            </div>
+          </div>
+
+          <div class="script-box">
+            <h3>🎯 Interview Script</h3>
+            <p>
+              "During our first major flash sale, we discovered that product
+              browsing became unusably slow when traffic spiked 10x. Users
+              couldn't even view products, let alone buy them. The root cause
+              was our MySQL database being overwhelmed with read queries. I
+              implemented a two-pronged solution: Redis caching for frequently
+              accessed products with a cache-aside pattern, and MySQL read
+              replicas to distribute the query load. This reduced average
+              catalog response time from 3-5 seconds back down to under 200ms,
+              even during peak traffic."
+            </p>
+          </div>
+
+          <div class="root-cause-analysis">
+            <h4>🔍 Root Cause Analysis</h4>
+            <p>
+              <strong>Symptoms:</strong> Product pages loading slowly, timeouts
+              during peak traffic
+            </p>
+            <p>
+              <strong>Investigation:</strong> Database monitoring showed 90% CPU
+              utilization, query queue backup
+            </p>
+            <p>
+              <strong>Root Cause:</strong> Single MySQL instance handling 50K+
+              concurrent product lookups
+            </p>
+            <p>
+              <strong>Contributing Factors:</strong> No caching layer, all
+              requests hitting primary database
+            </p>
+          </div>
+
+          <div class="before-after-metrics">
+            <div class="before-metric">
+              <h4>❌ Before Optimization</h4>
+              <div class="metric-number">3-5s</div>
+              <p>Product page load time<br />during flash events</p>
+            </div>
+            <div class="improvement-percentage">93% Faster</div>
+            <div class="after-metric">
+              <h4>✅ After Optimization</h4>
+              <div class="metric-number">< 200ms</div>
+              <p>Consistent response time<br />even under load</p>
+            </div>
+          </div>
+
+          <div class="implementation-timeline">
+            <h3>🔧 Implementation Steps</h3>
+            <div class="timeline-item">
+              <div class="timeline-step">1</div>
+              <div class="timeline-content">
+                <h4>Emergency Response: Redis Cache Implementation</h4>
+                <p>
+                  Implemented cache-aside pattern for top 1000 most viewed
+                  products with 5-minute TTL
+                </p>
+                <div class="timeline-result">
+                  Immediate relief: 60% reduction in database load
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-step">2</div>
+              <div class="timeline-content">
+                <h4>Read Replica Setup</h4>
+                <p>
+                  Configured 3 MySQL read replicas across different availability
+                  zones
+                </p>
+                <div class="timeline-result">
+                  Load distribution: Database queries spread across 4 instances
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-step">3</div>
+              <div class="timeline-content">
+                <h4>Intelligent Cache Strategy</h4>
+                <p>
+                  Expanded cache to cover 10K products with dynamic cache
+                  warming during events
+                </p>
+                <div class="timeline-result">
+                  Final result: 85% cache hit rate, sub-200ms response times
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="optimization-techniques">
+            <div class="technique">
+              <h4>⚡ Redis Cache-Aside Pattern</h4>
+              <p>
+                Check cache first, fallback to database, then populate cache for
+                future requests
+              </p>
+              <div class="technique-impact">
+                Impact: 85% of requests served from memory
+              </div>
+            </div>
+
+            <div class="technique">
+              <h4>🗄️ MySQL Read Replicas</h4>
+              <p>
+                3 read replicas with round-robin load balancing for query
+                distribution
+              </p>
+              <div class="technique-impact">
+                Impact: 4x database read capacity
+              </div>
+            </div>
+
+            <div class="technique">
+              <h4>🔄 Cache Warming Strategy</h4>
+              <p>
+                Pre-populate cache with trending products before flash sales
+                start
+              </p>
+              <div class="technique-impact">
+                Impact: Reduced cold cache misses by 90%
+              </div>
+            </div>
+          </div>
+
+          <div class="technical-details">
+            <h4>🔧 Technical Implementation</h4>
+            <p><strong>Redis Cache Configuration:</strong></p>
+            <div class="code-block">
+              @Cacheable(value = "products", key = "#productId") public Product
+              getProduct(Long productId) { return
+              productRepository.findById(productId); } // Cache configuration
+              spring.cache.redis.time-to-live=300000 # 5 minutes
+              spring.cache.redis.key-prefix=catalog:
+              spring.cache.redis.use-key-prefix=true
+            </div>
+            <p><strong>Read Replica Load Balancing:</strong></p>
+            <div class="code-block">
+              @Transactional(readOnly = true) @ReadOnlyConnection // Routes to
+              read replica public List&lt;Product&gt; searchProducts(String
+              query) { return productRepository.findByNameContaining(query); }
+            </div>
+          </div>
+
+          <div class="monitoring-metrics">
+            <div class="metric-card">
+              <h4>Cache Hit Rate</h4>
+              <div class="metric-value">85%</div>
+              <div class="metric-label">Requests from Redis</div>
+            </div>
+            <div class="metric-card">
+              <h4>Database Load</h4>
+              <div class="metric-value">↓75%</div>
+              <div class="metric-label">CPU utilization</div>
+            </div>
+            <div class="metric-card">
+              <h4>Response Time</h4>
+              <div class="metric-value">< 200ms</div>
+              <div class="metric-label">95th percentile</div>
+            </div>
+            <div class="metric-card">
+              <h4>Concurrent Users</h4>
+              <div class="metric-value">50K+</div>
+              <div class="metric-label">Peak capacity</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottleneck 2: Order Duplication -->
+        <div class="bottleneck-section">
+          <h2>🔄 Bottleneck 2: Order Duplication Under Race Conditions</h2>
+
+          <div class="problem-solution-header">
+            <div class="problem-side">
+              <div class="problem-title">❌ Issue</div>
+              <div>Order duplication under race condition</div>
+              <p>
+                Multiple identical orders created when users clicked "checkout"
+                rapidly
+              </p>
+            </div>
+            <div class="arrow">→</div>
+            <div class="solution-side">
+              <div class="solution-title">✅ Fix</div>
+              <div>Optimistic locking + correlation IDs + Kafka retries</div>
+              <p>
+                Comprehensive concurrency control with idempotency guarantees
+              </p>
+            </div>
+          </div>
+
+          <div class="script-box">
+            <h3>🎯 Interview Script</h3>
+            <p>
+              "We discovered a critical issue where customers were accidentally
+              charged multiple times when they clicked the checkout button
+              rapidly or had network issues. This was a race condition where
+              multiple checkout requests were processed simultaneously for the
+              same cart. I solved this with a three-layered approach: optimistic
+              locking in the database to prevent concurrent updates, correlation
+              IDs to make operations idempotent, and Kafka retry mechanisms to
+              handle transient failures gracefully. This completely eliminated
+              duplicate orders while maintaining high throughput."
+            </p>
+          </div>
+
+          <div class="analogy-box">
+            <h4>🎪 Real-World Analogy</h4>
+            <p>
+              <strong>Race Condition:</strong> Like two cashiers trying to sell
+              the same concert ticket at the exact same time - without proper
+              coordination, both might sell it, leading to angry customers and
+              refunds.
+            </p>
+            <p>
+              <strong>Our Solution:</strong> Like implementing a ticket
+              reservation system where the first cashier to grab a ticket gets
+              exclusive rights to sell it, and the second cashier gets a clear
+              "already sold" message.
+            </p>
+          </div>
+
+          <div class="race-condition-diagram">
+            <h3>🔍 Race Condition Scenario</h3>
+            <div class="race-scenario">
+              <div class="user-action">User Click 1<br />10:00:00.000</div>
+              <div class="user-action">User Click 2<br />10:00:00.100</div>
+              <div class="conflict-zone">
+                Both requests hit<br />checkout service<br />simultaneously
+              </div>
+              <div class="user-action">
+                Result: 2 orders<br />Customer charged twice
+              </div>
+            </div>
+          </div>
+
+          <div class="before-after-metrics">
+            <div class="before-metric">
+              <h4>❌ Before Fix</h4>
+              <div class="metric-number">0.3%</div>
+              <p>Duplicate order rate<br />(~90 duplicates/day)</p>
+            </div>
+            <div class="improvement-percentage">100% Eliminated</div>
+            <div class="after-metric">
+              <h4>✅ After Fix</h4>
+              <div class="metric-number">0%</div>
+              <p>Zero duplicate orders<br />Idempotent operations</p>
+            </div>
+          </div>
+
+          <div class="optimization-techniques">
+            <div class="technique">
+              <h4>🔒 Optimistic Locking</h4>
+              <p>
+                Version numbers on cart/order entities prevent concurrent
+                modifications
+              </p>
+              <div class="technique-impact">
+                Impact: Database-level concurrency control
+              </div>
+            </div>
+
+            <div class="technique">
+              <h4>🆔 Correlation IDs</h4>
+              <p>
+                Unique identifiers make checkout operations idempotent and
+                traceable
+              </p>
+              <div class="technique-impact">
+                Impact: Duplicate detection and request tracing
+              </div>
+            </div>
+
+            <div class="technique">
+              <h4>🔄 Kafka Idempotent Retries</h4>
+              <p>
+                Guaranteed message delivery with duplicate detection for
+                downstream events
+              </p>
+              <div class="technique-impact">
+                Impact: Reliable event processing without duplication
+              </div>
+            </div>
+          </div>
+
+          <div class="technical-details">
+            <h4>🔧 Technical Implementation</h4>
+            <p><strong>Optimistic Locking with JPA:</strong></p>
+            <div class="code-block">
+              @Entity public class Order { @Id private Long id; @Version private
+              Long version; // Optimistic locking private String correlationId;
+              // Idempotency key // ... other fields } @Transactional public
+              OrderResponse processCheckout(CheckoutRequest request) { // Check
+              for existing order with same correlation ID Optional&lt;Order&gt;
+              existing = orderRepository
+              .findByCorrelationId(request.getCorrelationId()); if
+              (existing.isPresent()) { return
+              OrderResponse.fromExisting(existing.get()); } // Create new order
+              with version control Order order = new
+              Order(request.getCorrelationId()); return
+              orderRepository.save(order); }
+            </div>
+            <p><strong>Kafka Idempotent Producer:</strong></p>
+            <div class="code-block">
+              // Kafka producer configuration for idempotency
+              spring.kafka.producer.enable-idempotence=true
+              spring.kafka.producer.acks=all
+              spring.kafka.producer.retries=Integer.MAX_VALUE
+              spring.kafka.producer.max-in-flight-requests-per-connection=1 //
+              Message publishing with correlation ID public void
+              publishOrderEvent(Order order) {
+              kafkaTemplate.send("order-events", order.getCorrelationId(), //
+              Key for deduplication new OrderCreatedEvent(order)); }
+            </div>
+          </div>
+
+          <div class="warning-box">
+            <h4>⚠️ Critical Customer Impact</h4>
+            <p>
+              <strong>Before Fix:</strong> ~90 customers per day were
+              accidentally charged multiple times, leading to:
+            </p>
+            <ul>
+              <li>Customer service complaints and refund requests</li>
+              <li>Negative reviews and trust issues</li>
+              <li>Manual refund processing overhead</li>
+              <li>Inventory discrepancies</li>
+            </ul>
+            <p>
+              <strong>After Fix:</strong> Zero duplicate charges, improved
+              customer confidence, eliminated refund processing overhead
+            </p>
+          </div>
+        </div>
+
+        <!-- Bottleneck 3: Slow Checkout -->
+        <div class="bottleneck-section">
+          <h2>🐌 Bottleneck 3: Slow Checkout During High Traffic</h2>
+
+          <div class="problem-solution-header">
+            <div class="problem-side">
+              <div class="problem-title">❌ Issue</div>
+              <div>Slow checkout during high traffic</div>
+              <p>
+                Checkout process took 3+ seconds during peak traffic, causing
+                abandonment
+              </p>
+            </div>
+            <div class="arrow">→</div>
+            <div class="solution-side">
+              <div class="solution-title">✅ Fix</div>
+              <div>
+                Async eventing, payload DTO compression, circuit breakers
+              </div>
+              <p>Multi-pronged performance optimization strategy</p>
+            </div>
+          </div>
+
+          <div class="script-box">
+            <h3>🎯 Interview Script</h3>
+            <p>
+              "During high traffic periods, checkout was taking 3+ seconds,
+              leading to cart abandonment and lost revenue. I identified three
+              main performance bottlenecks: synchronous operations blocking the
+              response, large payload sizes slowing network transfer, and
+              cascading failures from external services. I optimized this with
+              async event processing for non-critical operations, compressed
+              DTOs to reduce payload sizes by 60%, and implemented circuit
+              breakers to isolate external service failures. This brought
+              checkout time down to under 500ms even during peak traffic."
+            </p>
+          </div>
+
+          <div class="before-after-metrics">
+            <div class="before-metric">
+              <h4>❌ Before Optimization</h4>
+              <div class="metric-number">3+ sec</div>
+              <p>Checkout completion time<br />during high traffic</p>
+            </div>
+            <div class="improvement-percentage">83% Faster</div>
+            <div class="after-metric">
+              <h4>✅ After Optimization</h4>
+              <div class="metric-number">< 500ms</div>
+              <p>Consistent fast checkout<br />under any load</p>
+            </div>
+          </div>
+
+          <div class="implementation-timeline">
+            <h3>🔧 Performance Optimization Steps</h3>
+            <div class="timeline-item">
+              <div class="timeline-step">1</div>
+              <div class="timeline-content">
+                <h4>Async Event Processing</h4>
+                <p>
+                  Moved email notifications, analytics logging, and audit trails
+                  to async Kafka processing
+                </p>
+                <div class="timeline-result">
+                  Performance gain: 3.2s → 1.8s (44% improvement)
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-step">2</div>
+              <div class="timeline-content">
+                <h4>DTO Payload Compression</h4>
+                <p>
+                  Implemented GZIP compression and optimized JSON serialization
+                  for API responses
+                </p>
+                <div class="timeline-result">
+                  Performance gain: 1.8s → 1.0s (44% improvement)
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-step">3</div>
+              <div class="timeline-content">
+                <h4>Circuit Breaker Implementation</h4>
+                <p>
+                  Added circuit breakers for external services with fast
+                  fallback mechanisms
+                </p>
+                <div class="timeline-result">
+                  Final result: 1.0s → 450ms (55% improvement)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="optimization-techniques">
+            <div class="technique">
+              <h4>⚡ Async Event Processing</h4>
+              <p>
+                Non-critical operations like email notifications moved to
+                background processing
+              </p>
+              <div class="technique-impact">
+                Impact: Eliminated 1.4s of synchronous operations
+              </div>
+            </div>
+
+            <div class="technique">
+              <h4>📦 Payload DTO Compression</h4>
+              <p>
+                GZIP compression and optimized JSON reduced response sizes by
+                60%
+              </p>
+              <div class="technique-impact">
+                Impact: Faster network transfer, especially on mobile
+              </div>
+            </div>
+
+            <div class="technique">
+              <h4>🛡️ Circuit Breakers</h4>
+              <p>
+                Fast fallbacks when external services (promotions,
+                recommendations) fail
+              </p>
+              <div class="technique-impact">
+                Impact: Consistent response times regardless of dependencies
+              </div>
+            </div>
+          </div>
+
+          <div class="technical-details">
+            <h4>🔧 Technical Implementation</h4>
+            <p><strong>Async Event Publishing:</strong></p>
+            <div class="code-block">
+              @Async("taskExecutor") public void publishOrderEvents(Order order)
+              { // These don't block the checkout response
+              analyticsService.trackOrderEvent(order);
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
